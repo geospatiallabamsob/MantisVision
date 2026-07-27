@@ -1,0 +1,232 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background-color: #f4f6fa;
+}
+
+@layer components {
+  /* Three gradient blobs placed 120° apart on a circle around the viewport
+     centre, all at the same radius so the group swirls as a perfect circle.
+     Sizes are ~25% smaller than before. They sit still at rest and only spin
+     while analysing. */
+  .mv-blob {
+    @apply absolute rounded-full blur-3xl;
+    top: 50%;
+    left: 50%;
+    opacity: 0.5;
+    will-change: transform;
+  }
+  .mv-blob-coral {
+    @apply h-[25.5rem] w-[25.5rem] bg-coral-500;
+    transform: translate(-50%, -50%) translate(0, -15rem);
+  }
+  .mv-blob-ocean {
+    @apply h-[28.5rem] w-[28.5rem] bg-ocean-500;
+    transform: translate(-50%, -50%) translate(12.99rem, 7.5rem);
+  }
+  .mv-blob-seaweed {
+    @apply h-[27rem] w-[27rem] bg-seaweed-500;
+    transform: translate(-50%, -50%) translate(-12.99rem, 7.5rem);
+  }
+  .mv-vignette {
+    background: radial-gradient(120% 90% at 50% 0%, transparent 40%, rgba(15, 23, 42, 0.06) 100%);
+  }
+
+  /* Blob group spins around the viewport centre while analysing, then eases
+     back to rest (transform → none) when body.mv-analyzing is removed. */
+  .mv-blobs {
+    transform-origin: center;
+    transition: transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  body.mv-analyzing .mv-blobs {
+    animation: mv-swirl 4.5s linear infinite;
+  }
+
+  /* Three brand dots chasing each other — used while a scan is running. */
+  .mv-dots {
+    @apply flex items-center gap-2;
+  }
+  .mv-dots span {
+    @apply block h-3 w-3 rounded-full;
+    animation: mv-dot-chase 1.05s ease-in-out infinite;
+  }
+  .mv-dots span:nth-child(1) {
+    background: #e67e30;
+    animation-delay: 0s;
+  }
+  .mv-dots span:nth-child(2) {
+    background: #1f6fc4;
+    animation-delay: 0.16s;
+  }
+  .mv-dots span:nth-child(3) {
+    background: #1f9e5a;
+    animation-delay: 0.32s;
+  }
+
+  /* Translucent card, deep soft shadow, glows on hover. Deliberately near-
+     static — no idle animation, and just a 1px hover lift — after the
+     previous continuous wobble + hover overshoot read as too "jelly"/jiggly. */
+  .mv-card {
+    @apply rounded-[2rem] border border-white/60 bg-white/70 backdrop-blur-2xl;
+    box-shadow:
+      0 24px 60px -20px rgba(15, 23, 42, 0.28),
+      0 8px 24px -12px rgba(26, 122, 224, 0.18),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.7);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  .mv-card:hover {
+    box-shadow:
+      0 28px 70px -18px rgba(15, 23, 42, 0.3),
+      0 0 40px -6px rgba(26, 122, 224, 0.45),
+      0 0 60px -10px rgba(255, 122, 26, 0.28),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.8);
+    transform: translateY(-1px);
+  }
+
+  /* Translucent jelly buttons — only two flavours: blue and orange. */
+  .mv-btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border px-6 py-3.5 text-base font-semibold backdrop-blur-md transition duration-200 active:scale-[0.94] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .mv-btn-blue {
+    @apply mv-btn border-ocean-500/30 bg-ocean-500/15 text-ocean-700;
+    box-shadow: 0 6px 18px -8px rgba(26, 122, 224, 0.35), inset 0 1px 0 0 rgba(255, 255, 255, 0.5);
+  }
+  .mv-btn-blue:hover {
+    @apply border-ocean-500/50 bg-ocean-500/25;
+    box-shadow: 0 0 24px -2px rgba(26, 122, 224, 0.55), inset 0 1px 0 0 rgba(255, 255, 255, 0.6);
+    transform: translateY(-1px);
+  }
+  .mv-btn-orange {
+    @apply mv-btn border-coral-500/30 bg-coral-500/15 text-coral-600;
+    box-shadow: 0 6px 18px -8px rgba(255, 122, 26, 0.35), inset 0 1px 0 0 rgba(255, 255, 255, 0.5);
+  }
+  .mv-btn-orange:hover {
+    @apply border-coral-500/55 bg-coral-500/25;
+    box-shadow: 0 0 24px -2px rgba(255, 122, 26, 0.55), inset 0 1px 0 0 rgba(255, 255, 255, 0.6);
+    transform: translateY(-1px);
+  }
+
+  .mv-icon-btn {
+    @apply inline-flex h-9 w-9 items-center justify-center rounded-full border border-ocean-500/30 bg-ocean-500/20 text-ocean-700 backdrop-blur-md transition duration-200 hover:bg-ocean-500/35 active:scale-90;
+  }
+
+  /* Compact variant for the 3-across action row: same jelly look, tighter
+     padding/font so Upload + Camera + Analyse fit one line on a phone. */
+  .mv-btn-sm {
+    @apply gap-1.5 px-2 py-2.5 text-xs sm:gap-2 sm:px-4 sm:text-sm;
+  }
+
+  /* ---- Two-card stage ---------------------------------------------------
+     Collapsed: one card wide/tall, explainer stacked behind the collector.
+     Revealed (phone): explainer takes the top slot, collector slides down.
+     Revealed (desktop): collector holds the left slot, explainer slides right. */
+  .mv-stage {
+    position: relative;
+    width: min(100%, 30rem);
+    height: 34rem;
+    margin-inline: auto;
+    transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1), height 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .mv-stage[data-revealed="true"] {
+    height: calc(34rem * 2 + 1.5rem);
+  }
+  .mv-slot {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: min(100%, 30rem);
+    height: 34rem;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.5s ease;
+  }
+  .mv-slot-collector {
+    z-index: 2;
+  }
+  .mv-slot-explainer {
+    z-index: 1;
+    opacity: 0;
+    transform: translateY(0) scale(0.96);
+    pointer-events: none;
+  }
+  .mv-stage[data-revealed="true"] .mv-slot-collector {
+    transform: translateY(calc(100% + 1.5rem));
+  }
+  .mv-stage[data-revealed="true"] .mv-slot-explainer {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+  }
+
+  @media (min-width: 1024px) {
+    /* Each card is 40% of the browser width; revealed shows both side by side. */
+    .mv-stage {
+      width: 40vw;
+      height: 36rem;
+    }
+    .mv-stage[data-revealed="true"] {
+      width: calc(80vw + 2rem);
+      height: 36rem;
+    }
+    .mv-slot {
+      width: 40vw;
+      height: 36rem;
+    }
+    .mv-stage[data-revealed="true"] .mv-slot-collector {
+      transform: translateX(0);
+    }
+    .mv-stage[data-revealed="true"] .mv-slot-explainer {
+      transform: translateX(calc(100% + 2rem));
+    }
+  }
+
+  .mv-text-gradient {
+    background-image: linear-gradient(110deg, #ff7a1a 0%, #1a7ae0 52%, #16a34a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .mv-fade-in {
+    animation: mv-fade-in 0.45s ease both;
+  }
+}
+
+@keyframes mv-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes mv-swirl {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes mv-dot-chase {
+  0%, 100% { transform: translateY(0) scale(1); opacity: 0.55; }
+  40% { transform: translateY(-8px) scale(1.25); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mv-blob,
+  .mv-blobs,
+  .mv-fade-in,
+  .mv-card,
+  .mv-dots span {
+    animation: none !important;
+  }
+}

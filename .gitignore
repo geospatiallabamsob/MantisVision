@@ -1,0 +1,45 @@
+# --- Node / Next.js (apps/web) ---
+node_modules/
+.next/
+out/
+.env
+.env.local
+.env.*.local
+npm-debug.log*
+.vercel
+*.tsbuildinfo
+
+# --- Python / ML (ml) ---
+.venv/
+venv/
+__pycache__/
+*.pyc
+ml/checkpoints/*
+!ml/checkpoints/.gitkeep
+ml/logs/
+ml/reports/
+
+# Dataset images live on Kaggle (see ml/scripts/kaggle_sync.py), not git —
+# keep the folder structure (.gitkeep files) but ignore actual photos.
+# Layout is dataset/{train,validation,test}/images|masks/<measurement_key>/*
+# + annotations.jsonl — not species-scoped (species is a per-image column,
+# see ml/config.py's DEFAULT_SCHEMA "species" measurement).
+ml/dataset/train/*
+ml/dataset/validation/*
+ml/dataset/test/*
+!ml/dataset/**/.gitkeep
+
+# label_map.csv is generated from the dataset by scripts/build_label_map.py.
+ml/metadata/label_map.csv
+# dataset-metadata.json itself (not the .example) is intentionally NOT
+# ignored — it's just the Kaggle dataset id/title, not a secret, and every
+# contributor needs the same one to push to the same Kaggle dataset.
+
+# Kaggle API credentials must never be committed
+kaggle.json
+.kaggle/
+
+# --- OS / editor ---
+.DS_Store
+.vscode/
+.idea/
