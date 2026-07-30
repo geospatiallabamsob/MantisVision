@@ -57,7 +57,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <div className="mx-auto flex h-20 w-full max-w-[1600px] items-center gap-3 px-5 sm:px-8">
             <Logo className="h-11 w-11 shrink-0 drop-shadow-[0_4px_10px_rgba(230,126,48,0.25)]" />
             <span className="text-2xl font-bold tracking-tight sm:text-3xl">
-              <span className="mv-text-gradient">Seaweed Seva</span>
+              <span className="mv-text-gradient">Seaweed Seva!</span>
             </span>
             <span className="hidden text-sm text-slate-400 sm:ml-auto sm:block">
               Google Lens for Seaweed
